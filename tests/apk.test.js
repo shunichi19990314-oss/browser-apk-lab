@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   crc32, adler32, sha1, uleb128Encode, uleb128Decode,
   buildZip, readZip, extractZipEntry,
-  buildAxml, parseAxml, extractManifest, SAMPLE_MANIFEST_TREE,
+  buildAxml, parseAxml, extractManifest, parseTextManifest, SAMPLE_MANIFEST_TREE,
 } from '../apk.js';
 
 test('crc32 matches the well-known vector', () => {
@@ -90,6 +90,16 @@ test('extractManifest pulls the overview fields', () => {
   assert.equal(m.activities[0].exported, true);
   assert.deepEqual(m.activities[0].intentFilters[0].actions, ['android.intent.action.MAIN']);
   assert.deepEqual(m.activities[0].intentFilters[0].categories, ['android.intent.category.LAUNCHER']);
+});
+
+test('parseTextManifest reads a NekoDroid text manifest', () => {
+  const text = '#nekodroid-manifest\npackage=com.nekodroid\nactivity=Lcom/nekodroid/Hello;\n';
+  const m = parseTextManifest(new TextEncoder().encode(text));
+  assert.equal(m.package, 'com.nekodroid');
+  assert.equal(m.activities.length, 1);
+  assert.equal(m.activities[0].name, 'Lcom/nekodroid/Hello;');
+  assert.equal(m.format, 'nekodroid-text');
+  assert.throws(() => parseTextManifest(new TextEncoder().encode('<?xml version="1.0"?>')), /Not a NekoDroid/);
 });
 
 test('AXML parser tolerates a resource-map chunk and namespaces', () => {
