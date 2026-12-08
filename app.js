@@ -1,6 +1,6 @@
 // Browser APK Lab — UI. All parsing happens in apk.js, locally.
 import {
-  readZip, extractZipEntry, parseAxml, extractManifest,
+  readZip, extractZipEntry, parseAxml, extractManifest, parseTextManifest,
   parseDexHeader, parseDexStrings, parseDexMethods, parseDexClasses,
   readCodeItem, disassemble, buildSampleApk,
 } from './apk.js';
@@ -114,12 +114,22 @@ async function analyzeApk(bytes, sourceName) {
   $('fileSummary').textContent = t('entries', entries.length, fmtBytes(total));
   $('fileTable').innerHTML = entries.map((e) => `<tr><td>${escapeHtml(e.name)}</td><td>${e.method === 0 ? 'stored' : e.method === 8 ? 'deflate' : e.method}</td><td>${fmtBytes(e.size)}</td><td>${fmtBytes(e.compressedSize)}</td><td>0x${e.crc.toString(16).padStart(8, '0')}</td></tr>`).join('');
 
-  // Manifest
+  // Manifest — binary AXML first, NekoDroid text manifest as fallback.
   const manifestEntry = entries.find((e) => e.name === 'AndroidManifest.xml');
   if (manifestEntry) {
     const mBytes = await extractZipEntry(bytes, manifestEntry);
-    const tree = parseAxml(mBytes);
-    const m = extractManifest(tree);
+    let tree = null;
+    let m = null;
+    try {
+      tree = parseAxml(mBytes);
+      m = extractManifest(tree);
+    } catch (axmlErr) {
+      try {
+        m = parseTextManifest(mBytes);
+      } catch {
+        throw new Error(`AndroidManifest.xml is neither binary AXML nor a NekoDroid text manifest: ${axmlErr.message}`);
+      }
+    }
     kv($('overviewGrid'), [
       ['Package', escapeHtml(m.package)],
       ['Version', `${escapeHtml(m.versionName ?? '')} (${m.versionCode ?? '?'})`],
@@ -137,7 +147,7 @@ async function analyzeApk(bytes, sourceName) {
           return `<div>${escapeHtml(a.name)}${a.exported === true ? ' (exported)' : ''}${filters ? ` — ${filters}` : ''}</div>`;
         }).join('')
       : `<p class="muted">${t('noActivities')}</p>`;
-    $('manifestTree').textContent = treeText(tree);
+    $('manifestTree').textContent = tree ? treeText(tree) : (m.rawText ?? t('noManifest'));
   } else {
     $('overviewGrid').innerHTML = '';
     $('permList').innerHTML = `<li>${t('noManifest')}</li>`;
