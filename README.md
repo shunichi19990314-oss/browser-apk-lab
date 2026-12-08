@@ -32,9 +32,12 @@ WASM blob, no server round-trip):
 - **One-click NekoDroid fixture** — loads
   [`hello.apk`](https://github.com/nishal21/NekoDroid/blob/main/testdata/hello.apk)
   straight from the [NekoDroid](https://github.com/nishal21/NekoDroid) repo,
-  the WASM ARM + Dalvik HLE emulator this project builds toward. If the fetch
-  fails (offline / CORS), the lab falls back to its generated sample APK, so
-  the demo is never a blank page.
+  the WASM ARM + Dalvik HLE emulator this project builds toward. The lab
+  understands NekoDroid's plain-text manifest format as well as real binary
+  AXML, so the fixture's `main` disassembles to
+  `const-string v0, "Hello from NekoDroid"; invoke-static {v0}, Hle.println`.
+  If the fetch fails (offline / CORS), the lab falls back to its generated
+  sample APK, so the demo is never a blank page.
 
 ## Usage
 
