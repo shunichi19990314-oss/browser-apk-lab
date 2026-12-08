@@ -1,0 +1,80 @@
+:root {
+  --bg: #0f1115; --card: #171a21; --line: #2a2f3a; --text: #e8eaf0;
+  --muted: #9aa3b2; --accent: #4f8cff; --accent-soft: #1c2f52;
+  --good: #3fb97f; --bad: #e5534b; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.top {
+  max-width: 980px; margin: 0 auto; padding: 28px 20px 8px;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+}
+.top h1 { margin: 0 0 6px; font-size: 28px; }
+.subtitle { color: var(--muted); margin: 0; max-width: 640px; }
+.top-actions { display: flex; gap: 8px; flex-shrink: 0; }
+main { max-width: 980px; margin: 0 auto; padding: 12px 20px 32px; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 20px; margin-bottom: 16px;
+}
+.note h2 { margin-top: 0; }
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
+
+#dropZone { text-align: center; border-style: dashed; border-width: 2px; cursor: pointer; }
+#dropZone.drag { border-color: var(--accent); background: var(--accent-soft); }
+.drop-icon { font-size: 36px; }
+.btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.btn {
+  appearance: none; border: 1px solid var(--line); background: #22262f; color: var(--text);
+  padding: 9px 16px; border-radius: 8px; font-size: 15px; cursor: pointer; text-decoration: none;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.ghost { background: transparent; }
+.status { min-height: 1.4em; margin: 14px 0 0; font-size: 14px; }
+.status.error { color: var(--bad); }
+.status.ok { color: var(--good); }
+
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 0; }
+.tab {
+  background: transparent; border: 1px solid var(--line); border-bottom: none;
+  color: var(--muted); padding: 9px 16px; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 15px;
+}
+.tab.active { background: var(--card); color: var(--text); border-color: var(--line); }
+.panel {
+  background: var(--card); border: 1px solid var(--line); border-radius: 0 12px 12px 12px;
+  padding: 20px; margin-bottom: 16px;
+}
+.panel h2 { font-size: 17px; margin: 20px 0 8px; }
+.panel h2:first-child { margin-top: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.grid > div { background: #1e222b; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.grid dt { color: var(--muted); font-size: 13px; }
+.grid dd { margin: 2px 0 0; font-family: var(--mono); font-size: 14px; word-break: break-all; }
+.chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips li { background: var(--accent-soft); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-family: var(--mono); font-size: 13px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+td { font-family: var(--mono); font-size: 13px; word-break: break-all; }
+.code {
+  background: #10131a; border: 1px solid var(--line); border-radius: 8px;
+  padding: 14px; overflow: auto; font-family: var(--mono); font-size: 13px; white-space: pre-wrap;
+}
+.mono-list { list-style: none; padding: 0; font-family: var(--mono); font-size: 13px; }
+.mono-list li { padding: 4px 0; border-bottom: 1px solid var(--line); word-break: break-all; }
+select {
+  background: #22262f; color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px; font-size: 14px; max-width: 100%;
+}
+label { display: block; margin-bottom: 12px; }
+label span { display: block; color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+footer { max-width: 980px; margin: 0 auto; padding: 0 20px 32px; font-size: 13px; }
+@media (max-width: 640px) {
+  .top { flex-direction: column; }
+  .top h1 { font-size: 23px; }
+}
