@@ -79,7 +79,7 @@ test('disassembler handles branches, invokes and unknown opcodes', () => {
   const lines = disassemble(new Uint16Array([
     0x000e, // return-void
     0x1238, 0x0005, // if-eqz v2, +5 -> addr 1 + 5 = 6
-    0x0271, 0x0003, 0x0020, // invoke-static {v0, v2}, method#3
+    0x2071, 0x0003, 0x0020, // invoke-static {v0, v2}, method#3 (A=2 in high nibble)
     0xffff, // unknown
   ]), resolver);
   assert.equal(lines[0].text, 'return-void');
