@@ -698,11 +698,14 @@ export function disassemble(insns, resolver = {}) {
       case '31t': text += ` v${a}, +${sign(u32at(1), 32)}`; break;
       case '35c': {
         const idx = u16at(1);
-        const count = hi & 0x0f;
+        // First unit's high byte is (A << 4) | G: A = argument count in the
+        // high nibble, G = 5th register in the low nibble (verified against
+        // NekoDroid's real hello.apk: 0x1071 == invoke-static {v0}).
+        const count = hi >> 4;
         const regs = [];
         const regBits = u16at(2);
         for (let i = 0; i < Math.min(count, 4); i++) regs.push(`v${(regBits >> (i * 4)) & 0x0f}`);
-        if (count === 5) regs.push(`v${hi >> 4}`); // 5th register lives in the high nibble
+        if (count === 5) regs.push(`v${hi & 0x0f}`); // 5th register lives in the low nibble
         const ref = resolver.method ? resolver.method(idx) : `method#${idx}`;
         text += ` {${regs.join(', ')}}, ${ref}`;
         break;
@@ -947,4 +950,34 @@ export function buildSampleApk() {
     { name: 'classes.dex', data: buildSampleDex() },
     { name: 'META-INF/MANIFEST.MF', data: manifest },
   ]);
+}
+
+// NekoDroid's hello.apk fixture ships a plain-text manifest instead of a
+// binary AXML file ("#nekodroid-manifest\npackage=...\nactivity=...").
+// Parse it into the same shape extractManifest() returns, so the lab can
+// inspect the emulator's own fixtures.
+export function parseTextManifest(bytes) {
+  const text = new TextDecoder().decode(bytes);
+  if (!text.startsWith('#nekodroid-manifest')) {
+    throw new Error('Not a NekoDroid text manifest');
+  }
+  const fields = {};
+  for (const line of text.split('\n')) {
+    const m = line.match(/^([A-Za-z0-9_.]+)=(.*)$/);
+    if (m) fields[m[1]] = m[2].trim();
+  }
+  return {
+    package: fields.package ?? null,
+    versionCode: null,
+    versionName: null,
+    minSdkVersion: null,
+    targetSdkVersion: null,
+    permissions: [],
+    applicationLabel: null,
+    activities: fields.activity
+      ? [{ name: fields.activity, exported: null, intentFilters: [] }]
+      : [],
+    format: 'nekodroid-text',
+    rawText: text,
+  };
 }
